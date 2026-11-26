@@ -6,10 +6,13 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 type TaskCardProps = {
   task: Task;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
-export const TaskCard = ({ task, style, onLongPress }: TaskCardProps) => {
+export const TaskCard = ({ task, style, onPress, onLongPress }: TaskCardProps) => {
+
+  
   const theme = useTheme();
 
   const getPriorityColor = () => {
@@ -27,11 +30,12 @@ export const TaskCard = ({ task, style, onLongPress }: TaskCardProps) => {
 
   return (
     <Pressable
+      onPress={onPress}
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       accessibilityRole="button"
       accessibilityLabel={`${task.title}, ${task.course}, due ${task.dueDate}, ${task.priority} priority, ${task.isCompleted ? 'completed' : 'pending'}`}
-      accessibilityHint="Long press to delete"
+      accessibilityHint="Opens the task. Long press to delete"
       style={({ pressed }) => [
         styles.card,
         {

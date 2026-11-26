@@ -12,6 +12,7 @@ Developed as part of the **Cross-Platform Development** course.
 - **Async States & Refresh:** Simulated API loading states, error handling with retry support, empty state views, and pull-to-refresh.
 - **Touch Interaction & Accessibility:** Long-press gesture with confirmation alert to delete tasks, complete with screen reader labels and hints.
 - **Priority & Status Indicators:** Color-coded priority badges (`High`, `Medium`, `Low`) and clear completion tracking.
+- **List-to-Detail Navigation:** Dynamic task details screen (`/task/[id]`), About screen, themed Stack headers, and custom not-found route handling via Expo Router.git 
 
 ## Tech Stack
 - **Framework:** React Native (Expo SDK 58)

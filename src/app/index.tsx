@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   View,
   Text,
@@ -19,6 +20,7 @@ import { FilterChip } from '@/components/FilterChip';
 import { useTheme } from '@/hooks/use-theme';
 import { Spacing, FontSize, Radius } from '@/constants/theme';
 
+
 type FilterType = 'all' | 'pending' | 'high' | 'medium' | 'low';
 type SortType = 'default' | 'dueDate' | 'priority';
 
@@ -32,6 +34,8 @@ export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+
+  const router = useRouter();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
@@ -161,6 +165,7 @@ export default function HomeScreen() {
           <TaskCard
             task={item}
             style={{ width: cardWidth }}
+            onPress={() => router.push(`/task/${item.id}`)}
             onLongPress={() => confirmDelete(item)}
           />
         )}

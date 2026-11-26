@@ -10,3 +10,7 @@ export async function fetchTasks(options: { fail?: boolean } = {}): Promise<Task
   }
   return tasks;
 }
+
+export function getTask(id: string): Task | undefined {
+  return tasks.find((task) => task.id === id);
+}
