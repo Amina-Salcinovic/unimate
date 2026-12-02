@@ -24,8 +24,20 @@ Developed as part of the **Cross-Platform Development** course.
 ```text
 src/
 ├── app/
+│   ├── (tabs)/
+│   │   ├── (tasks)/
+│   │   │   ├── task/
+│   │   │   │   └── [id].tsx
+│   │   │   ├── _layout.tsx
+│   │   │   └── index.tsx
+│   │   ├── schedule/
+│   │   │   ├── _layout.tsx
+│   │   │   └── index.tsx
+│   │   └── _layout.tsx
+│   ├── +not-found.tsx
 │   ├── _layout.tsx
-│   └── index.tsx
+│   ├── about.tsx
+│   └── new-task.tsx
 ├── components/
 │   ├── EmptyState.tsx
 │   ├── FilterChip.tsx
@@ -37,5 +49,14 @@ src/
 │   ├── api.ts
 │   └── tasks.ts
 ├── hooks/
+│    ├── use-header-options.ts
 │   └── use-theme.ts
 └── types.ts 
+```
+## Screenshots
+
+### Tasks Tab
+![Tasks Tab](screenshots/tasks.jpeg)
+
+### Schedule Tab
+![Schedule Tab](screenshots/schedule.jpeg)
