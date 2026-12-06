@@ -1,8 +1,10 @@
+
 import { EmptyState } from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { getTask } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +13,14 @@ export default function TaskDetailsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+
+  const [, setRefreshKey] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, [])
+  );
 
   const task = getTask(id);
 
@@ -33,7 +43,7 @@ export default function TaskDetailsScreen() {
   }
 
   const getPriorityColor = () => {
-    switch (task.priority) {
+    switch (task.priority.toLowerCase()) {
       case 'high':
         return theme.danger;
       case 'medium':
@@ -52,14 +62,25 @@ export default function TaskDetailsScreen() {
         { backgroundColor: theme.background, paddingBottom: Spacing.lg + insets.bottom },
       ]}
     >
-      <Stack.Screen options={{ title: task.title }} />
+      <Stack.Screen
+        options={{
+          title: task.title,
+          headerRight: () => (
+            <Link
+              href={`/edit-task/${task.id}`}
+              style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
 
       <View style={styles.contentWrapper}>
-        {/* Naslov i predmet */}
+    
         <Text style={[styles.title, { color: theme.text }]}>{task.title}</Text>
         <Text style={[styles.course, { color: theme.primary }]}>{task.course}</Text>
 
-        {/* Red sa ključnim informacijama (Task 6) */}
         <View style={styles.metaRow}>
           <View style={[styles.metaBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Text style={[styles.metaLabel, { color: theme.muted }]}>Due Date</Text>
@@ -86,7 +107,6 @@ export default function TaskDetailsScreen() {
           </View>
         </View>
 
-        {/* Sekcija za opis / bilješke */}
         <View style={[styles.notesCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <Text style={[styles.notesHeading, { color: theme.text }]}>Notes</Text>
           <Text
@@ -99,7 +119,6 @@ export default function TaskDetailsScreen() {
           </Text>
         </View>
 
-        {/* Dugme za povratak koje radi i kod direktnog otvaranja linka (Task 7) */}
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={[styles.backButton, { backgroundColor: theme.primary }]}

@@ -30,6 +30,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About Unimate' }} />
         <Stack.Screen name="new-task" options={{ presentation: 'modal', title: 'New Task' }} />
+        <Stack.Screen name = "edit-task/[id]" options={{presentation: 'modal', title: 'Edit Task' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
       </Stack>
     </>
