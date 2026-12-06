@@ -6,6 +6,7 @@ export type Task = {
   course: string;
   dueDate: string;
   priority: Priority;
+  estimatedHours?: number;
   isCompleted: boolean;
   description?: string;
 };
