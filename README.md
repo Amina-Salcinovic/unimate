@@ -53,6 +53,18 @@ src/
 │   └── use-theme.ts
 └── types.ts 
 ```
+
+## Task Form Specification
+
+| Field | Input Type | Keyboard | Validation Rule |
+| :--- | :--- | :--- | :--- |
+| **Title** | Text (`FormField`) | `default` (`autoCapitalize="sentences"`) | Required, trimmed, max 60 characters |
+| **Course** | Text (`FormField`) | `default` (`autoCapitalize="words"`) | Required, trimmed, max 50 characters |
+| **Due Date** | Text (`FormField`) | `numbers-and-punctuation` | Valid date in `YYYY-MM-DD` format, not in the past |
+| **Estimated Hours** | Number (`FormField`) | `decimal-pad` | Required, number `> 0` (accepts `,` and `.`) |
+| **Priority** | Choice (`FilterChip`) | Touch (chips) | Required (`High`, `Medium`, or `Low`), starts unselected |
+| **Add Description** | Switch + Multiline text | `default` | Optional toggle; reveals multiline `description` input |
+
 ## Screenshots
 
 ### Tasks Tab
