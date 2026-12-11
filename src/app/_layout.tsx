@@ -13,8 +13,10 @@
 */
 
 import { useHeaderOptions } from '@/hooks/use-header-options';
+import { useTasksStore } from '@/store/tasks-store';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -22,6 +24,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
+  const load = useTasksStore((state) => state.load);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <>

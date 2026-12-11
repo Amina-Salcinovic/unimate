@@ -46,3 +46,8 @@ export async function updateTask(
   }
   return updated;
 }
+
+export async function deleteTask(id: string): Promise<void> {
+  taskList = taskList.filter((task) => task.id !== id);
+  await wait(300);
+}
