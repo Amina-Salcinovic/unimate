@@ -72,3 +72,15 @@ src/
 
 ### Schedule Tab
 ![Schedule Tab](screenshots/schedule.jpeg)
+
+
+## State Management (Lab 10)
+
+| State | Who needs it | Where it lives |
+| --- | --- | --- |
+| Selected filter (`filter`) and sort option (`sortBy`) | Only the Tasks list | Local `useState` in Tasks list |
+| `refreshing` (pull-to-refresh) | Only the Tasks list | Local `useState` in Tasks list |
+| Form values, `showErrors`, `isSubmitting`, `submitError` | Only `TaskForm` | Local `useState` in `TaskForm` |
+| `tasks` list | Tasks list, Task Details, Schedule tab, New/Edit modals | Global Zustand store (`useTasksStore`) |
+| `status` (`'idle' \| 'loading' \| 'error' \| 'ready'`) | Every screen that reads tasks | Global Zustand store (`useTasksStore`) |
+| Light / dark theme | Every screen | Device (`useColorScheme` / `useTheme`) |
