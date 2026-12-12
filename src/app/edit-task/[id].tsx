@@ -1,16 +1,19 @@
 import TaskForm from '@/components/TaskForm';
-import { getTask, updateTask } from '@/data/api';
+import { useTask, useTasksStore } from '@/store/tasks-store';
 import { useTheme } from '@/hooks/use-theme';
 import { type TaskFormValues, toFormValues, toTaskData } from '@/utils/task-form';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function EditTaskModal() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
 
-  const task = id ? getTask(id) : undefined;
+  const status = useTasksStore((s) => s.status); // <--- DODANO
+  const updateTask = useTasksStore((s) => s.updateTask); // <--- DODANO
+  const task = useTask(id); // <--- PROMIJENJENO (umjesto getTask)
+
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   async function handleUpdate(values: TaskFormValues) {
@@ -32,7 +35,11 @@ export default function EditTaskModal() {
         }}
       />
 
-      {!task ? (
+      { status === 'idle' || status === 'loading' ? ( // <--- DODANO (spinner dok se podaci učitavaju)
+        <View style={[styles.center, { backgroundColor: theme.background }]}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      ) : !task ? (
         <View style={[styles.center, { backgroundColor: theme.background }]}>
           <Text style={{ color: theme.text }}>Task not found.</Text>
         </View>

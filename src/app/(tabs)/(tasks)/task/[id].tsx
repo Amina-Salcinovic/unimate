@@ -1,11 +1,9 @@
-
 import { EmptyState } from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { getTask } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import { Link, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTask, useTasksStore } from '@/store/tasks-store';
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TaskDetailsScreen() {
@@ -14,15 +12,17 @@ export default function TaskDetailsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const [, setRefreshKey] = useState(0);
+  const status = useTasksStore((s) => s.status);
+  const task = useTask(id);
 
-  useFocusEffect(
-    useCallback(() => {
-      setRefreshKey((k) => k + 1);
-    }, [])
-  );
-
-  const task = getTask(id);
+  if (status === 'idle' || status === 'loading') {
+    return (
+      <View style={[styles.centerContainer, { backgroundColor: theme.background }]}>
+        <Stack.Screen options={{ title: 'Loading...' }} />
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
 
   if (!task) {
     return (

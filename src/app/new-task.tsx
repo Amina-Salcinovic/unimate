@@ -1,5 +1,5 @@
 import TaskForm from '@/components/TaskForm';
-import { saveTask } from '@/data/api';
+import { useTasksStore } from '@/store/tasks-store';
 import { useTheme } from '@/hooks/use-theme';
 import { type TaskFormValues, toTaskData } from '@/utils/task-form';
 import { Stack, useRouter } from 'expo-router';
@@ -8,11 +8,12 @@ import { Pressable, Text } from 'react-native';
 export default function NewTaskModal() {
   const router = useRouter();
   const theme = useTheme();
+  const addTask = useTasksStore((s) => s.addTask);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   async function handleCreate(values: TaskFormValues) {
-    await saveTask(toTaskData(values));
+    await addTask(toTaskData(values));
     close();
   }
 
