@@ -4,6 +4,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { Link } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 const WEEKLY_CLASSES = [
   {
@@ -33,8 +34,12 @@ export default function ScheduleScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const tasks = useTasksStore((s) => s.tasks);
-  const status = useTasksStore((s) => s.status);
+  // const tasks = useTasksStore((s) => s.tasks);
+  // const status = useTasksStore((s) => s.status);
+
+  const { tasks, status } = useTasksStore(
+  useShallow((s) => ({ tasks: s.tasks, status: s.status }))
+);
 
   const nextTask = tasks.find((t) => !t.isCompleted) ?? tasks[0];
 

@@ -84,3 +84,5 @@ src/
 | `tasks` list | Tasks list, Task Details, Schedule tab, New/Edit modals | Global Zustand store (`useTasksStore`) |
 | `status` (`'idle' \| 'loading' \| 'error' \| 'ready'`) | Every screen that reads tasks | Global Zustand store (`useTasksStore`) |
 | Light / dark theme | Every screen | Device (`useColorScheme` / `useTheme`) |
+
+> **Selector Note:** Returning a new object literal directly from a Zustand selector (e.g. `(s) => ({ tasks: s.tasks, status: s.status })`) triggers a `"Maximum update depth exceeded"` infinite re-render loop because `Object.is` treats each newly created object as changed. Using separate primitive/reference selectors or wrapping the object selector in `useShallow` prevents unnecessary re-renders.
