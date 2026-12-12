@@ -1,25 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
-import {
-  View,
-  Text,
-  FlatList,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  ActivityIndicator,
-  Pressable,
-  Alert,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Task } from '@/types';
-import { fetchTasks } from '@/data/api';
-import { TaskCard } from '@/components/TaskCard';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterChip } from '@/components/FilterChip';
+import { TaskCard } from '@/components/TaskCard';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { Spacing, FontSize, Radius } from '@/constants/theme';
-
+import { useTasksStore } from '@/store/tasks-store';
+import type { Task } from '@/types';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FilterType = 'all' | 'pending' | 'high' | 'medium' | 'low';
 type SortType = 'default' | 'dueDate' | 'priority';
@@ -34,52 +33,25 @@ export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-
   const router = useRouter();
 
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [attempt, setAttempt] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const tasks = useTasksStore((s) => s.tasks);
+  const status = useTasksStore((s) => s.status);
+  const load = useTasksStore((s) => s.load);
+  const storeRefresh = useTasksStore((s) => s.refresh);
+  const deleteTask = useTasksStore((s) => s.deleteTask);
 
+  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterType>('all');
   const [sortBy, setSortBy] = useState<SortType>('default');
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - Spacing.md * 2 - (columns - 1) * Spacing.md) / columns;
 
-  useEffect(() => {
-    let ignore = false;
-
-    fetchTasks()
-      .then((data) => {
-        if (!ignore) {
-          setTasks(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setStatus('error');
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
-
-  function retry() {
-    setStatus('loading');
-    setAttempt((a) => a + 1);
-  }
-
-  async function refresh() {
+  async function handleRefresh() {
     setRefreshing(true);
     try {
-      const data = await fetchTasks();
-      setTasks(data);
-    } catch {
+      await storeRefresh();
     } finally {
       setRefreshing(false);
     }
@@ -91,7 +63,7 @@ export default function HomeScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => setTasks((current) => current.filter((t) => t.id !== task.id)),
+        onPress: () => deleteTask(task.id),
       },
     ]);
   }
@@ -129,7 +101,7 @@ export default function HomeScreen() {
     };
   };
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View style={[styles.centerContainer, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -142,7 +114,7 @@ export default function HomeScreen() {
       <View style={[styles.centerContainer, { backgroundColor: theme.background }]}>
         <EmptyState title="Could not load tasks" message="Check your connection and try again." />
         <Pressable
-          onPress={retry}
+          onPress={load}
           style={[styles.retryButton, { backgroundColor: theme.primary }]}
         >
           <Text style={[styles.retryText, { color: theme.onPrimary }]}>Try again</Text>
@@ -171,7 +143,7 @@ export default function HomeScreen() {
         )}
         ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
         refreshing={refreshing}
-        onRefresh={refresh}
+        onRefresh={handleRefresh}
         contentContainerStyle={{
           flexGrow: 1,
           padding: Spacing.md,
@@ -187,7 +159,6 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* Summary Row */}
             <View style={styles.summaryRow}>
               <View style={[styles.summaryCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.summaryNumber, { color: theme.primary }]}>{totalTasks}</Text>
@@ -205,7 +176,6 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Filter Chips (Task 6) */}
             <Text style={[styles.sectionLabel, { color: theme.muted }]}>Filter</Text>
             <ScrollView
               horizontal
@@ -219,7 +189,6 @@ export default function HomeScreen() {
               <FilterChip label="Low" selected={filter === 'low'} onPress={() => setFilter('low')} />
             </ScrollView>
 
-            {/* Sort Chips (Task 8) */}
             <Text style={[styles.sectionLabel, { color: theme.muted }]}>Sort by</Text>
             <View style={styles.chipsRow}>
               <FilterChip
